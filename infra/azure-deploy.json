@@ -1,0 +1,79 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "title": "CLXI Engine - Azure Container App Deployment",
+    "description": "Deploys the CLXI Match Intelligence & Biomechanics Engine to Azure Container Apps with Azure OpenAI integration."
+  },
+  "parameters": {
+    "environmentName": {
+      "type": "string",
+      "defaultValue": "clxi-production-env"
+    },
+    "appName": {
+      "type": "string",
+      "defaultValue": "clxi-match-intelligence"
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "eastus"
+    },
+    "azureOpenAiEndpoint": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "azureOpenAiKey": {
+      "type": "securestring",
+      "defaultValue": ""
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.App/containerApps",
+      "apiVersion": "2023-05-01",
+      "name": "[parameters('appName')]",
+      "location": "[parameters('location')]",
+      "properties": {
+        "configuration": {
+          "ingress": {
+            "external": true,
+            "targetPort": 8000,
+            "transport": "auto"
+          },
+          "secrets": [
+            {
+              "name": "azure-openai-key",
+              "value": "[parameters('azureOpenAiKey')]"
+            }
+          ]
+        },
+        "template": {
+          "containers": [
+            {
+              "name": "clxi-engine",
+              "image": "mcr.microsoft.com/azure-container-apps/samples/clxi:latest",
+              "env": [
+                {
+                  "name": "AZURE_OPENAI_ENDPOINT",
+                  "value": "[parameters('azureOpenAiEndpoint')]"
+                },
+                {
+                  "name": "AZURE_OPENAI_API_KEY",
+                  "secretRef": "azure-openai-key"
+                },
+                {
+                  "name": "AZURE_OPENAI_DEPLOYMENT_NAME",
+                  "value": "gpt-4o"
+                }
+              ],
+              "resources": {
+                "cpu": 1.0,
+                "memory": "2.0Gi"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

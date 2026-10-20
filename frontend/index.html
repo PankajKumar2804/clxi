@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLXI Engine · Premier League Match Intelligence | The Synthetic Match Insights Engine · Microsoft Azure AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-obsidian">
+  <!-- Top Navigation & Header: Razor Border & Matte Elevation -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="brand-monogram">
+        <span class="brand-name">CLXI</span>
+        <span class="brand-pill">SYSTEM V2</span>
+      </div>
+      <div class="header-rule"></div>
+      <div class="partnership-badge">
+        <svg class="pl-crown-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M3 18h18M4 14l3-8 5 5 5-5 3 8H4z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="partner-meta">
+          <span class="partner-title">Premier League Match Intelligence</span>
+          <span class="partner-sub">The Synthetic Match Insights Engine · Microsoft Azure AI</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs: Tactile Pill Architecture -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" id="tab-studio" role="tab" aria-selected="true" onclick="switchMode('studio')">
+        <span class="tab-index">01</span>
+        <span class="tab-label">Studio Turning Points</span>
+      </button>
+      <button class="nav-tab" id="tab-technique" role="tab" aria-selected="false" onclick="switchMode('technique')">
+        <span class="tab-index">02</span>
+        <span class="tab-label">Player Kinematics & AR</span>
+      </button>
+      <button class="nav-tab" id="tab-workload" role="tab" aria-selected="false" onclick="switchMode('workload')">
+        <span class="tab-index">03</span>
+        <span class="tab-label">Coach Workload Watch</span>
+      </button>
+    </nav>
+
+    <!-- Global Telemetry Status & Multilingual Switcher -->
+    <div class="header-right">
+      <div class="status-cluster" title="Hackathon Data Rule: 100% Synthetic Football-Realistic Data">
+        <span class="radar-dot"></span>
+        <span class="match-fixture">ARS 1 · 2 MCI</span>
+        <span class="match-clock-mono" id="header-clock">88:19</span>
+        <span class="synthetic-telemetry-tag">SYNTHETIC DATA</span>
+      </div>
+      <div class="lang-select-container">
+        <select id="lang-select" onchange="changeLanguage(this.value)" aria-label="Commentary Language">
+          <option value="en">EN · Global (UK)</option>
+          <option value="es">ES · Español</option>
+          <option value="fr">FR · Français</option>
+          <option value="ja">JA · 日本語</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main class="app-container">
+
+    <!-- ============================================================== -->
+    <!-- VIEW 01: PREMIER LEAGUE STUDIO & TURNING-POINT TELESTRATOR      -->
+    <!-- ============================================================== -->
+    <section id="view-studio" class="view-panel active" role="tabpanel">
+      
+      <!-- Studio Bento Grid -->
+      <div class="bento-studio">
+        
+        <!-- Primary Column: Interactive Pitch & Live AR Telestrator -->
+        <div class="bento-col-main">
+          
+          <div class="surface-card pitch-card">
+            <div class="card-toolbar">
+              <div class="toolbar-heading">
+                <span class="section-kicker">STAGE 01 & 02 · REAL MATCH FOOTAGE & SPATIAL ENGINE</span>
+                <h2>Broadcast Match Video Reconstruction & AR Telestrator</h2>
+              </div>
+              <div class="toolbar-actions">
+                <div class="view-mode-toggle-group">
+                  <button class="mode-pill-btn active" id="btn-mode-video" onclick="setStudioDisplayMode('video')">Match Video</button>
+                  <button class="mode-pill-btn" id="btn-mode-radar" onclick="setStudioDisplayMode('radar')">2D Pitch Radar</button>
+                  <button class="mode-pill-btn" id="btn-mode-split" onclick="setStudioDisplayMode('split')">Split View</button>
+                </div>
+                <button class="action-chip" id="btn-toggle-overlay" onclick="toggleBroadcastOverlay()">
+                  <span class="chip-dot"></span> Lower-Third
+                </button>
+              </div>
+            </div>
+
+            <!-- Ingestion Bar for Custom Real Match Footage (Broadcast Telemetry / User Upload) -->
+            <div class="match-ingest-bar">
+              <div class="ingest-left">
+                <span class="ingest-label">TELEMETRY SOURCE:</span>
+                <span class="badge-source-chip" id="active-source-chip">Synthetic Match Telemetry Feed (Football-Realistic)</span>
+                <span class="badge-compliance-chip" title="Projects must use synthetic, football-realistic data. No real Premier League match data is redistributed.">✓ Synthetic Data Compliant</span>
+              </div>
+              <div class="ingest-actions">
+                <label for="input-match-video-upload" class="btn-ingest-upload" title="Upload local match clip (MP4, WebM)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                  </svg>
+                  Upload Match Clip
+                </label>
+                <input type="file" id="input-match-video-upload" accept="video/mp4,video/webm" style="display:none" onchange="handleMatchVideoUpload(event)">
+                <button class="btn-ingest-preset" onclick="loadActionSpottingFeed()">Load Action Spotting Benchmark Feed</button>
+              </div>
+            </div>
+
+            <!-- Display Stage: Can display Video, 2D Radar, or Split Screen -->
+            <div class="studio-stage-wrapper mode-video" id="studio-stage-wrapper">
+              
+              <!-- Real Match Video Player Viewport -->
+              <div class="match-video-viewport" id="match-video-viewport">
+                <video id="match-broadcast-video" loop muted playsinline autoplay>
+                  <source id="match-video-source" src="https://assets.mixkit.co/videos/preview/mixkit-young-man-kicking-a-soccer-ball-41584-large.mp4" type="video/mp4">
+                </video>
+
+                <!-- Auto-Eventing Live Computer Vision Overlays -->
+                <div class="video-auto-eventing-hud">
+                  <div class="cv-tracking-box" id="cv-tracking-box">
+                    <span class="cv-tracking-tag">AUTO-EVENTING: INSTEP POWER STRIKE</span>
+                    <span class="cv-tracking-stat" id="cv-tracking-stat">114.7 km/h · 88% Pressure</span>
+                  </div>
+                  <div class="cv-watermark">
+                    <span class="cv-dot"></span> LIVE AUTO-EVENTING STREAM
+                  </div>
+                </div>
+              </div>
+
+              <!-- Interactive 2D Pitch Radar Viewport -->
+              <div class="pitch-viewport" id="pitch-container">
+                <svg id="pitch-svg" viewBox="0 0 100 65" class="pitch-canvas" preserveAspectRatio="xMidYMid meet">
+                  <rect x="0" y="0" width="100" height="65" fill="#08140e" stroke="#163323" stroke-width="0.8" rx="2"/>
+                  
+                  <g class="pitch-tactical-grid" opacity="0.25">
+                    <line x1="33.3" y1="0" x2="33.3" y2="65" stroke="#22543d" stroke-dasharray="1,1" stroke-width="0.4"/>
+                    <line x1="66.6" y1="0" x2="66.6" y2="65" stroke="#22543d" stroke-dasharray="1,1" stroke-width="0.4"/>
+                    <line x1="0" y1="21.6" x2="100" y2="21.6" stroke="#22543d" stroke-dasharray="1,1" stroke-width="0.4"/>
+                    <line x1="0" y1="43.3" x2="100" y2="43.3" stroke="#22543d" stroke-dasharray="1,1" stroke-width="0.4"/>
+                  </g>
+
+                  <line x1="50" y1="0" x2="50" y2="65" stroke="#1f4a35" stroke-width="0.6"/>
+                  <circle cx="50" cy="32.5" r="9.15" fill="none" stroke="#1f4a35" stroke-width="0.6"/>
+                  <circle cx="50" cy="32.5" r="0.8" fill="#00ff87"/>
+
+                  <rect x="0" y="13.8" width="16.5" height="37.4" fill="none" stroke="#1f4a35" stroke-width="0.6"/>
+                  <rect x="83.5" y="13.8" width="16.5" height="37.4" fill="none" stroke="#1f4a35" stroke-width="0.6"/>
+                  <rect x="0" y="23.5" width="5.5" height="18" fill="none" stroke="#1f4a35" stroke-width="0.6"/>
+                  <rect x="94.5" y="23.5" width="5.5" height="18" fill="none" stroke="#1f4a35" stroke-width="0.6"/>
+
+                  <g id="pitch-vectors"></g>
+                </svg>
+              </div>
+
+              <!-- Synchronized Lower-Third Graphic (Floats over active viewport) -->
+              <div class="lower-third-overlay" id="broadcast-lower-third">
+                <div class="lt-header-strip">
+                  <div class="lt-brand-tag">
+                    <span class="lt-tag-pulse"></span>
+                    <span id="lt-badge-text">CLXI TURNING POINT RECONSTRUCTION</span>
+                  </div>
+                  <span class="lt-clock-stamp" id="lt-clock-stamp">MATCH CLOCK: 88:19</span>
+                </div>
+                <div class="lt-body-row">
+                  <div class="lt-titles">
+                    <h3 id="lt-headline">Haaland 114.7 km/h Instep Strike Under Pressure</h3>
+                    <p id="lt-subline">Optimal 18.2cm plant foot anchor unlocked maximum torque despite Saliba slide</p>
+                  </div>
+                  <div class="lt-telemetry-metrics" id="lt-metrics-container">
+                    <!-- Dynamic Metrics -->
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Turning Points Interactive Sequence Strip -->
+            <div class="sequence-nav-strip">
+              <div class="sequence-strip-title">
+                <span class="micro-label">PIVOTAL MATCH SEQUENCES (AI TURNING POINTS)</span>
+              </div>
+              <div class="sequence-button-grid" id="timeline-buttons-container">
+                <!-- Dynamic Buttons -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Studio Commentary Prompter & Narrative Director Card -->
+          <div class="surface-card prompter-card">
+            <div class="card-toolbar">
+              <div class="toolbar-heading">
+                <span class="section-kicker">STAGE 03 & 05 · CAUSAL INTELLIGENCE & MULTILINGUAL RECAP</span>
+                <h3 id="narrative-card-title">Live Commentator Prompter & Tactical Storyline</h3>
+              </div>
+              <span class="badge-lang-indicator" id="lang-indicator">ENGLISH (UK)</span>
+            </div>
+            
+            <div class="prompter-content-stack">
+              <div class="prompter-quote-box">
+                <div class="prompter-quote-marker">PROMPTER CUE</div>
+                <blockquote id="studio-prompter-text">
+                  Loading prompter narrative...
+                </blockquote>
+              </div>
+              
+              <div class="recap-expansion-block">
+                <div class="recap-header">
+                  <span class="micro-label">AUTOMATED MULTI-AGENT MATCH RECAP</span>
+                </div>
+                <p id="studio-full-narrative">Loading full recap analysis...</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Sidebar Column: Control vs Chaos & Broadcast Schema -->
+        <div class="bento-col-side">
+          
+          <!-- Control vs Chaos Gauge -->
+          <div class="surface-card metric-gauge-card">
+            <div class="card-toolbar">
+              <div class="toolbar-heading">
+                <span class="section-kicker">GAME RHYTHM MODEL</span>
+                <h3>Control vs. Chaos (CvC)</h3>
+              </div>
+              <span class="metric-state-pill" id="cvc-status">HIGH VOLATILITY</span>
+            </div>
+
+            <div class="cvc-readout-cluster">
+              <div class="cvc-primary-num" id="cvc-number">78%</div>
+              <div class="cvc-trend-indicator">
+                <span class="trend-arrow">▲</span>
+                <span>+24% post-sub</span>
+              </div>
+            </div>
+
+            <div class="cvc-progress-track">
+              <div class="cvc-progress-bar" id="cvc-bar" style="width: 78%;"></div>
+            </div>
+
+            <div class="cvc-scale-labels">
+              <span>0% Controlled Circulation</span>
+              <span>100% Turnover Storm</span>
+            </div>
+
+            <p class="gauge-insight-text" id="cvc-explainer">
+              Defensive transitions are stretched. High turnover density in defensive third causing rapid counter-attacks.
+            </p>
+          </div>
+
+          <!-- Auto-Eventing Speed Threshold Triggers -->
+          <div class="surface-card threshold-card">
+            <div class="card-toolbar">
+              <div class="toolbar-heading">
+                <span class="section-kicker">AUTO-EVENTING TELEMETRY</span>
+                <h3>Physical Threshold Alerts</h3>
+              </div>
+              <span class="badge-active-monitors">3 Active Alerts</span>
+            </div>
+
+            <div class="alerts-stack" id="speed-alerts-container">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+
+          <!-- Broadcast Rendering Partner JSON Contract -->
+          <div class="surface-card contract-card">
+            <div class="card-toolbar">
+              <div class="toolbar-heading">
+                <span class="section-kicker">STAGE 04 · BROADCAST JSON CONTRACT</span>
+                <h3>Machine-Readable Payload</h3>
+              </div>
+              <span class="contract-spec-tag">SPEC V2.4</span>
+            </div>
+            <pre class="telemetry-json-viewer" id="broadcast-json-preview"><code>Loading contract...</code></pre>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ============================================================== -->
+    <!-- VIEW 02: PLAYER TECHNIQUE & COMPUTER VISION AR MARKERS         -->
+    <!-- ============================================================== -->
+    <section id="view-technique" class="view-panel" role="tabpanel">
+      
+      <!-- Practice Clip Selector Bar -->
+      <div class="clip-selector-strip">
+        <span class="selector-title">PRACTICE CLIP INGESTION:</span>
+        <div class="clip-pills-row" id="clip-buttons-container">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <div class="bento-technique">
+        
+        <!-- Video Canvas Column with AR Overlay -->
+        <div class="bento-col-main">
+          
+          <div class="surface-card video-telemetry-card">
+            <div class="card-toolbar">
+              <div class="toolbar-heading">
+                <span class="section-kicker">POSE KINEMATICS & JOINT CALIPERS</span>
+                <h2 id="current-clip-title">Instep Drive Shot · Youth Forward Practice</h2>
+              </div>
+              <div class="telemetry-switch-group">
+                <button class="tactile-switch active" id="btn-toggle-skeleton" onclick="toggleARSkeleton()">
+                  <span class="switch-bulb"></span> AR Skeleton
+                </button>
+                <button class="tactile-switch active" id="btn-toggle-vectors" onclick="toggleARVectors()">
+                  <span class="switch-bulb"></span> Kinetic Calipers
+                </button>
+              </div>
+            </div>
+
+            <!-- Video Player Stage with SVG Kinematic Overlay -->
+            <div class="kinematic-video-stage" id="video-stage">
+              <video id="player-video" loop muted playsinline poster="">
+                <source id="video-source" src="" type="video/mp4">
+              </video>
+
+              <!-- SVG AR Caliper Overlay -->
+              <svg id="ar-overlay-svg" viewBox="0 0 100 100" class="kinematic-svg-overlay">
+                <g id="ar-skeleton-lines"></g>
+                <g id="ar-skeleton-joints"></g>
+                <g id="ar-callout-markers"></g>
+              </svg>
+
+              <!-- Video Scrim HUD -->
+              <div class="video-scrim-hud">
+                <button class="hud-play-toggle" id="btn-play-video" onclick="toggleVideoPlayback()">
+                  <span class="hud-play-icon">⏸</span> Pause Loop
+                </button>
+                <div class="hud-telemetry-tag" id="clip-camera-info">
+                  Tripod Smartphone · 4K 60fps · Calibrated Joint Tracking
+                </div>
+              </div>
+            </div>
+
+            <!-- Biomechanical Metric Checkpoints Strip -->
+            <div class="metric-tiles-strip" id="kinematic-strip">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+
+          <!-- Side-by-Side Athlete Development Progression -->
+          <div class="surface-card progression-card">
+            <div class="card-toolbar">
+              <div class="toolbar-heading">
+                <span class="section-kicker">LONGITUDINAL PROGRESSION TRACKER</span>
+                <h3>Side-by-Side Biomechanical Evolution</h3>
+              </div>
+              <span class="badge-progression-trend">WEEK 3 VS BASELINE</span>
+            </div>
+
+            <div class="progression-comparison-table">
+              <div class="progression-cell baseline-cell">
+                <span class="cell-label">WEEK 1 BASELINE</span>
+                <div class="cell-score">66 <sub>/100</sub></div>
+                <div class="cell-metric-line">Plant Foot: 33.0 cm (Flawed)</div>
+                <div class="cell-metric-line">Strike Velocity: 76.2 km/h</div>
+              </div>
+              <div class="progression-divider-symbol">➔</div>
+              <div class="progression-cell current-cell">
+                <span class="cell-label-active">CURRENT SESSION (WEEK 3)</span>
+                <div class="cell-score-active" id="comp-current-score">74 <sub>/100</sub> <span class="score-delta">+8 pts</span></div>
+                <div class="cell-metric-line" id="comp-current-plant">Plant Foot: 28.5 cm (Improving)</div>
+                <div class="cell-metric-line" id="comp-current-speed">Strike Velocity: 88.4 km/h</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Feedback & Drill Recommendation Column -->
+        <div class="bento-col-side">
+          
+          <!-- Technique Score Gauge Tile -->
+          <div class="surface-card score-tile-card">
+            <div class="score-tile-layout">
+              <div class="score-radial-wrap">
+                <div class="radial-ring">
+                  <span class="radial-number" id="technique-score-num">74</span>
+                </div>
+              </div>
+              <div class="score-meta-text">
+                <span class="score-band-badge" id="score-performance-band">DEVELOPING TALENT</span>
+                <h3 id="score-heading">Instep Drive Technique</h3>
+                <p id="score-summary">Good strike pace. Primary limiter is plant foot anchor distance.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prioritized Actionable Cues: "Fix This First" -->
+          <div class="surface-card cues-card">
+            <div class="card-toolbar">
+              <div class="toolbar-heading">
+                <span class="section-kicker">PRIORITIZED COACHING INTERVENTIONS</span>
+                <h3>"Fix This First" Action Cues</h3>
+              </div>
+            </div>
+            <div class="cues-ordered-stack" id="cues-list-container">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+
+          <!-- Tailored Remediation Drill Card -->
+          <div class="surface-card drill-blueprint-card">
+            <div class="card-toolbar">
+              <div class="toolbar-heading">
+                <span class="section-kicker">PERSONALIZED DRILL BLUEPRINT</span>
+                <h3 id="drill-title">Cone-Gate Plant & Drive</h3>
+              </div>
+            </div>
+
+            <div class="drill-blueprint-body">
+              <span class="drill-tag-badge" id="drill-category">Biomechanics / Plant Foot Placement</span>
+              
+              <div class="drill-detail-row">
+                <span class="detail-label">Repetitions:</span>
+                <span class="detail-val" id="drill-reps">3 sets of 8 strikes</span>
+              </div>
+              <div class="drill-detail-row">
+                <span class="detail-label">Setup:</span>
+                <span class="detail-val" id="drill-setup">Place two flat disc cones 20cm apart on either side of the ball. Approach at 45°.</span>
+              </div>
+              
+              <div class="drill-focus-callout">
+                <span class="callout-kicker">KEY MOTOR CUE</span>
+                <p id="drill-focus-cue">Step heel-to-toe inside the cone gate; feel your knee directly over the ball before contact.</p>
+              </div>
+
+              <div class="drill-detail-row">
+                <span class="detail-label">Success Metric:</span>
+                <span class="detail-val" id="drill-success">Plant foot landing consistently 15-20cm from ball center.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Causal Root-Cause Explanation Card -->
+          <div class="surface-card causal-explainer-card">
+            <div class="card-toolbar">
+              <div class="toolbar-heading">
+                <span class="section-kicker">CAUSAL REASONING ENGINE</span>
+                <h3>Why This Flaw Matters</h3>
+              </div>
+            </div>
+            <p class="causal-narrative-text" id="causal-explanation-text">
+              Loading causal breakdown...
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ============================================================== -->
+    <!-- VIEW 03: COACH WORKLOAD & SQUAD WATCH DASHBOARD                -->
+    <!-- ============================================================== -->
+    <section id="view-workload" class="view-panel" role="tabpanel">
+      
+      <!-- Non-Medical Safety Governance Banner -->
+      <div class="safety-governance-strip">
+        <div class="safety-icon-wrapper">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+          </svg>
+        </div>
+        <div class="safety-text-content">
+          <strong>NON-MEDICAL WORKLOAD GOVERNANCE:</strong> CLXI training workload indicators are designed strictly for sports volume management and coach observation. They do not constitute medical diagnosis, clinical injury prognosis, or therapeutic recommendation.
+        </div>
+      </div>
+
+      <div class="bento-workload">
+        
+        <!-- Squad Roster Watch Table -->
+        <div class="bento-col-main">
+          
+          <div class="surface-card roster-management-card">
+            <div class="card-toolbar">
+              <div class="toolbar-heading">
+                <span class="section-kicker">ATHLETE VOLUME MONITORING</span>
+                <h2>Squad Training Load & Workload Watch Summary</h2>
+              </div>
+              <span class="badge-watch-count" id="roster-watch-count">2 Athletes on Watch</span>
+            </div>
+
+            <div class="table-frame">
+              <table class="roster-data-table">
+                <thead>
+                  <tr>
+                    <th>Athlete</th>
+                    <th>Squad / Position</th>
+                    <th>Sessions (7d)</th>
+                    <th>Volume (Min)</th>
+                    <th>Avg RPE</th>
+                    <th>ACWR Index</th>
+                    <th>Workload Status</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-table-body">
+                  <!-- Injected by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Coach Actionable Guidance Tile -->
+          <div class="surface-card guidance-action-card">
+            <div class="card-toolbar">
+              <div class="toolbar-heading">
+                <span class="section-kicker">SPORTS SCIENCE GUIDANCE</span>
+                <h3>"Too Much, Too Soon" Early Detection Principles</h3>
+              </div>
+            </div>
+            <p class="guidance-body-text" id="workload-guidance-text">
+              Athletes with an Acute-to-Chronic Workload Ratio (ACWR) above 1.40 have experienced rapid volume spikes. Plan light active recovery or reduce repetitive high-velocity shooting drills for flagged athletes to prevent cumulative tendon strain.
+            </p>
+          </div>
+
+        </div>
+
+        <!-- 10-Second Quick Check-in Simulator -->
+        <div class="bento-col-side">
+          
+          <div class="surface-card checkin-calculator-card">
+            <div class="card-toolbar">
+              <div class="toolbar-heading">
+                <span class="section-kicker">POST-SESSION CHECK-IN</span>
+                <h3>Quick 10-Second Exertion Log</h3>
+              </div>
+            </div>
+
+            <div class="checkin-control-form">
+              <div class="slider-field">
+                <div class="field-label-line">
+                  <span>Session Duration:</span>
+                  <span id="lbl-session-min" class="field-mono-val">75 min</span>
+                </div>
+                <input type="range" id="input-session-min" min="20" max="150" step="5" value="75" oninput="updateWorkloadCalc()" class="tactile-range-input">
+              </div>
+
+              <div class="slider-field">
+                <div class="field-label-line">
+                  <span>Perceived Exertion (RPE 1-10):</span>
+                  <span id="lbl-session-rpe" class="field-mono-val">8 · Very Hard</span>
+                </div>
+                <input type="range" id="input-session-rpe" min="1" max="10" step="1" value="8" oninput="updateWorkloadCalc()" class="tactile-range-input">
+                <div class="slider-ticks-scale">
+                  <span>1 Light</span>
+                  <span>5 Moderate</span>
+                  <span>10 Max</span>
+                </div>
+              </div>
+
+              <!-- Computed Output Box -->
+              <div class="computed-load-tile">
+                <div class="computed-row">
+                  <div class="metric-pair">
+                    <span class="pair-label">SESSION LOAD</span>
+                    <span class="pair-val" id="calc-session-load">600 units</span>
+                  </div>
+                  <div class="metric-pair">
+                    <span class="pair-label">ESTIMATED ACWR</span>
+                    <span class="pair-val" id="calc-acwr">1.45</span>
+                  </div>
+                </div>
+                <div class="badge-row">
+                  <span class="status-indicator status-elevated" id="calc-badge">ELEVATED WATCH</span>
+                </div>
+              </div>
+
+              <div class="advisory-pill" id="calc-tip-text">
+                Acute load jump detected. Consider reducing high-velocity kicking repetitions tomorrow.
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Editorial Technical Footer -->
+  <footer class="app-footer">
+    <div class="footer-segment">
+      <span class="footer-logo">CLXI</span>
+      <span class="footer-tagline">"Get into spec of sport & it's a Goal"</span>
+    </div>
+    <div class="footer-segment">
+      <span><strong>Premier League Match Intelligence</strong> · The Synthetic Match Insights Engine · Microsoft Azure AI</span>
+    </div>
+    <div class="footer-chips">
+      <span class="micro-tech-chip">Azure AI Foundry</span>
+      <span class="micro-tech-chip">Semantic Kernel Swarm</span>
+      <span class="micro-tech-chip">Synthetic Match Telemetry</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
