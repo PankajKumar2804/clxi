@@ -49,10 +49,11 @@
     <div class="header-right">
       <div class="status-cluster" title="Hackathon Data Rule: 100% Synthetic Football-Realistic Data">
         <span class="radar-dot"></span>
-        <span class="match-fixture">ARS 1 · 2 MCI</span>
+        <span class="match-fixture" id="header-fixture">ARS 1 · 2 MCI</span>
         <span class="match-clock-mono" id="header-clock">88:19</span>
-        <span class="synthetic-telemetry-tag">SYNTHETIC DATA</span>
+        <span class="synthetic-telemetry-tag" id="header-azure-tag">SYNTHETIC DATA</span>
       </div>
+
       <div class="lang-select-container">
         <select id="lang-select" onchange="changeLanguage(this.value)" aria-label="Commentary Language">
           <option value="en">EN · Global (UK)</option>
@@ -240,7 +241,7 @@
               <div class="cvc-primary-num" id="cvc-number">78%</div>
               <div class="cvc-trend-indicator">
                 <span class="trend-arrow">▲</span>
-                <span>+24% post-sub</span>
+                <span id="cvc-trend-text">+24% post-sub</span>
               </div>
             </div>
 
@@ -265,8 +266,9 @@
                 <span class="section-kicker">AUTO-EVENTING TELEMETRY</span>
                 <h3>Physical Threshold Alerts</h3>
               </div>
-              <span class="badge-active-monitors">3 Active Alerts</span>
+              <span class="badge-active-monitors" id="badge-active-alerts">3 Active Alerts</span>
             </div>
+
 
             <div class="alerts-stack" id="speed-alerts-container">
               <!-- Injected by JS -->
@@ -362,15 +364,15 @@
                 <span class="section-kicker">LONGITUDINAL PROGRESSION TRACKER</span>
                 <h3>Side-by-Side Biomechanical Evolution</h3>
               </div>
-              <span class="badge-progression-trend">WEEK 3 VS BASELINE</span>
+              <span class="badge-progression-trend" id="badge-progression-trend">WEEK 3 VS BASELINE</span>
             </div>
 
             <div class="progression-comparison-table">
               <div class="progression-cell baseline-cell">
                 <span class="cell-label">WEEK 1 BASELINE</span>
-                <div class="cell-score">66 <sub>/100</sub></div>
-                <div class="cell-metric-line">Plant Foot: 33.0 cm (Flawed)</div>
-                <div class="cell-metric-line">Strike Velocity: 76.2 km/h</div>
+                <div class="cell-score" id="comp-baseline-score">66 <sub>/100</sub></div>
+                <div class="cell-metric-line" id="comp-baseline-plant">Plant Foot: 33.0 cm (Flawed)</div>
+                <div class="cell-metric-line" id="comp-baseline-speed">Strike Velocity: 76.2 km/h</div>
               </div>
               <div class="progression-divider-symbol">➔</div>
               <div class="progression-cell current-cell">
@@ -380,6 +382,7 @@
                 <div class="cell-metric-line" id="comp-current-speed">Strike Velocity: 88.4 km/h</div>
               </div>
             </div>
+
           </div>
 
         </div>

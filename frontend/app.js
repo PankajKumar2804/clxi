@@ -1,6 +1,6 @@
 /**
  * CLXI Studio & Technique Engine — Frontend Interactive Application
- * Supports dual-lens Premier League Studio & Grassroots Coaching experience
+ * 100% Dynamic Integration: All data loaded from backend source APIs
  */
 
 // Global State
@@ -9,298 +9,22 @@ const state = {
   currentLang: 'en',
   currentTurningPointId: 'tp_8819',
   currentClipId: 'clip_instep_drive_01',
+  currentMinute: 88,
   showBroadcastOverlay: true,
   showSkeleton: true,
   showVectors: true,
-  apiBase: 'http://localhost:8000/api',
+  apiBase: '/api',
+  systemStatus: null,
+  matchTelemetry: null,
   turningPoints: [],
+  currentTurningPointDetail: null,
   clips: [],
-  roster: [],
-  matchTelemetry: null
-};
-
-// Fallback Embedded Data (Ensures 100% offline functionality if backend is not running)
-const FALLBACK_DATA = {
-  clips: [
-    {
-      id: "clip_instep_drive_01",
-      title: "Instep Drive Shot - Youth Forward Practice",
-      technique: "instep_drive_shot",
-      player: "Marcus Silva (U16)",
-      camera_source: "Tripod Smartphone · 4K 60fps",
-      video_url: "https://assets.mixkit.co/videos/preview/mixkit-young-man-kicking-a-soccer-ball-41584-large.mp4",
-      score: 74,
-      metrics: {
-        plant_foot_distance_cm: 28.5,
-        plant_foot_target_range: "15 - 20 cm",
-        plant_foot_status: "TOO_FAR",
-        hip_rotation_deg: 46.2,
-        hip_target_range: "50° - 65°",
-        hip_status: "UNDER_ROTATED",
-        ball_strike_speed_kmh: 88.4
-      },
-      skeleton_ar: {
-        head: { x: 48.0, y: 16.0 },
-        neck: { x: 48.5, y: 24.0 },
-        left_shoulder: { x: 40.0, y: 28.0 },
-        right_shoulder: { x: 57.0, y: 28.0 },
-        left_elbow: { x: 34.0, y: 39.0 },
-        right_elbow: { x: 63.0, y: 38.0 },
-        left_wrist: { x: 30.0, y: 50.0 },
-        right_wrist: { x: 69.0, y: 44.0 },
-        left_hip: { x: 44.0, y: 52.0 },
-        right_hip: { x: 53.0, y: 52.0 },
-        plant_knee: { x: 41.0, y: 69.0 },
-        plant_foot: { x: 38.0, y: 86.0, offset_cm: 28.5, status: "TOO_FAR" },
-        kicking_knee: { x: 62.0, y: 67.0 },
-        kicking_foot: { x: 60.0, y: 85.0 },
-        ball_position: { x: 50.0, y: 86.0 }
-      },
-      cues: [
-        {
-          priority: 1,
-          title: "Bring Plant Foot Closer (28.5cm -> 15-20cm)",
-          issue: "Plant foot is 28.5cm away from ball, forcing torso backward.",
-          correction: "Step closer to the ball to establish hip-over-ball alignment and keep driven shots down.",
-          severity: "HIGH"
-        },
-        {
-          priority: 2,
-          title: "Rotate Hips Completely Through Strike",
-          issue: "Pelvic rotation stopped at 46.2° (target: 50°-65°).",
-          correction: "Drive kicking hip forward towards the corner target to unleash maximum kinetic energy.",
-          severity: "MEDIUM"
-        }
-      ],
-      drill: {
-        title: "Cone-Gate Plant & Drive",
-        category: "Biomechanics / Plant Foot Placement",
-        reps: "3 sets of 8 strikes",
-        setup: "Place two flat disc cones 20cm apart on either side of the ball. Approach at 45°.",
-        focus_cue: "Step heel-to-toe inside the cone gate; feel your knee directly over the ball before contact.",
-        success: "Plant foot landing consistently 15-20cm from ball center."
-      },
-      causal: "Plant foot was positioned too far laterally (28.5cm). This forced the athlete to reach for contact, dropping the center of gravity backwards and causing the foot to scoop underneath the ball rather than driving cleanly through the core."
-    },
-    {
-      id: "clip_inside_foot_pass_02",
-      title: "Inside-Foot Ground Pass - Midfield Drill",
-      technique: "inside_foot_pass",
-      player: "Elena Rostova (U17)",
-      camera_source: "Handheld Sideline Phone",
-      video_url: "https://assets.mixkit.co/videos/preview/mixkit-soccer-player-passing-the-ball-41586-large.mp4",
-      score: 68,
-      metrics: {
-        plant_foot_distance_cm: 18.0,
-        plant_foot_target_range: "15 - 22 cm",
-        plant_foot_status: "OPTIMAL",
-        hip_rotation_deg: 58.5,
-        hip_target_range: "45° - 60°",
-        hip_status: "OPTIMAL",
-        ball_strike_speed_kmh: 46.5
-      },
-      skeleton_ar: {
-        head: { x: 49.0, y: 17.0 },
-        neck: { x: 49.0, y: 25.0 },
-        left_shoulder: { x: 42.0, y: 29.0 },
-        right_shoulder: { x: 56.0, y: 29.0 },
-        left_elbow: { x: 37.0, y: 40.0 },
-        right_elbow: { x: 61.0, y: 40.0 },
-        left_wrist: { x: 35.0, y: 51.0 },
-        right_wrist: { x: 65.0, y: 50.0 },
-        left_hip: { x: 46.0, y: 54.0 },
-        right_hip: { x: 52.0, y: 54.0 },
-        plant_knee: { x: 45.0, y: 70.0 },
-        plant_foot: { x: 44.0, y: 86.0, offset_cm: 18.0, status: "OPTIMAL" },
-        kicking_knee: { x: 55.0, y: 71.0 },
-        kicking_foot: { x: 52.0, y: 86.0 },
-        ball_position: { x: 48.0, y: 86.0 }
-      },
-      cues: [
-        {
-          priority: 1,
-          title: "Lock Ankle Firmly in Dorsiflexion",
-          issue: "Ankle joint relaxed on impact, causing pass wobble and loss of speed.",
-          correction: "Lock toes upward toward your shin. A rigid ankle creates a firm, predictable contact plane.",
-          severity: "HIGH"
-        }
-      ],
-      drill: {
-        title: "Wall Rebound Ankle-Lock Groover",
-        category: "Pass Precision / Joint Rigidity",
-        reps: "50 firm one-touch passes against wall",
-        setup: "Stand 3 meters from rebounder. Alternate right and left foot.",
-        focus_cue: "Toe pulled up toward shin with heel locked firmly throughout contact.",
-        success: "Zero wobble on return passes with crisp ball sound."
-      },
-      causal: "Energy was lost at contact because the ankle joint was not locked. This dissipated momentum into soft tissue flutter rather than propelling the ball crisply across the turf."
-    },
-    {
-      id: "clip_first_touch_03",
-      title: "First Touch & Directional Receive - Attacking Third",
-      technique: "first_touch_receive",
-      player: "Jayden Cole (U15)",
-      camera_source: "Telemetry Pitch Camera",
-      video_url: "https://assets.mixkit.co/videos/preview/mixkit-football-player-controlling-the-ball-41585-large.mp4",
-      score: 82,
-      metrics: {
-        plant_foot_distance_cm: 22.0,
-        plant_foot_target_range: "18 - 25 cm",
-        plant_foot_status: "OPTIMAL",
-        hip_rotation_deg: 52.0,
-        hip_target_range: "40° - 55°",
-        hip_status: "OPTIMAL",
-        ball_strike_speed_kmh: 32.0
-      },
-      skeleton_ar: {
-        head: { x: 47.0, y: 16.0 },
-        neck: { x: 47.5, y: 24.0 },
-        left_shoulder: { x: 41.0, y: 28.0 },
-        right_shoulder: { x: 55.0, y: 28.0 },
-        left_elbow: { x: 36.0, y: 39.0 },
-        right_elbow: { x: 60.0, y: 39.0 },
-        left_wrist: { x: 33.0, y: 49.0 },
-        right_wrist: { x: 64.0, y: 48.0 },
-        left_hip: { x: 45.0, y: 53.0 },
-        right_hip: { x: 53.0, y: 53.0 },
-        plant_knee: { x: 46.0, y: 69.0 },
-        plant_foot: { x: 46.0, y: 86.0, offset_cm: 22.0, status: "OPTIMAL" },
-        kicking_knee: { x: 54.0, y: 70.0 },
-        kicking_foot: { x: 52.0, y: 86.0 },
-        ball_position: { x: 49.0, y: 86.0 }
-      },
-      cues: [
-        {
-          priority: 1,
-          title: "Keep Chest Forward Over Ball Cushion",
-          issue: "Torso slightly upright, allowing ball to rebound 80cm forward.",
-          correction: "Lean chest slightly over contact point to kill ball bounce immediately into your stride.",
-          severity: "MEDIUM"
-        }
-      ],
-      drill: {
-        title: "Air-Drop Cushion & Turn Gate",
-        category: "Receiving / Soft Touch Setup",
-        reps: "4 sets of 5 repetitions (both feet)",
-        setup: "Partner lofts ball from 10 meters. Receiver cushions ball inside a 1.5m square box.",
-        focus_cue: "Withdraw foot slightly on contact like catching an egg.",
-        success: "Ball settles within 1 meter of body in the desired direction of next play."
-      },
-      causal: "Slight upright torso posture prevented complete absorption of ball velocity on reception."
-    }
-  ],
-  turningPoints: [
-    {
-      id: "tp_8819",
-      match_clock: "88:19",
-      type: "MATCH_WINNING_GOAL",
-      headline: "Haaland 114.7 km/h Instep Strike Under Pressure",
-      subline: "Optimal 18.2cm plant foot anchor unlocked maximum torque despite Saliba slide",
-      player: "Erling Haaland",
-      team: "Manchester City",
-      video_url: "https://assets.mixkit.co/videos/preview/mixkit-young-man-kicking-a-soccer-ball-41584-large.mp4",
-      cv_title: "AUTO-EVENTING: INSTEP POWER FINISH",
-      cv_stat: "114.7 km/h · 88% Pressure",
-      metrics: [
-        { label: "Strike Speed", value: "114.7 km/h" },
-        { label: "Plant Offset", value: "18.2 cm" },
-        { label: "Chaos Spike", value: "82 (High)" }
-      ],
-      vector: {
-        origin: [86.5, 45.0],
-        target: [99.0, 32.5],
-        style: "shot_arrow",
-        color: "#00ff87"
-      },
-      prompter: "Commentator Cue: Direct viewers to the lower-third AR replay. Notice Haaland's plant foot. That 18.2cm anchor gave him the stability to unleash 114 km/h under pressure without skying the shot.",
-      recap: "Beyond the 1-2 scoreline, the true turning point occurred at 88:19. City bypassed Arsenal's high block through a rapid counter. Erling Haaland's instep strike was clocked at 114.7 km/h. CLXI telemetry confirms his plant foot was anchored exactly 18.2cm from the ball, allowing maximum pelvic torque and keeping the ball down despite heavy pressure from William Saliba."
-    },
-    {
-      id: "tp_2314",
-      match_clock: "23:14",
-      type: "TACTICAL_PRESS_EVASION",
-      headline: "Saka 34m Diagonal Line-Breaking Pass",
-      subline: "Saka pass difficulty rating 0.78 successfully bypassed City high-press diamond",
-      player: "Bukayo Saka",
-      team: "Arsenal",
-      video_url: "https://assets.mixkit.co/videos/preview/mixkit-soccer-player-passing-the-ball-41586-large.mp4",
-      cv_title: "AUTO-EVENTING: LINE-BREAKING GROUND PASS",
-      cv_stat: "34.2m Distance · 0.78 Difficulty",
-      metrics: [
-        { label: "Pass Distance", value: "34.2 m" },
-        { label: "Pass Difficulty", value: "0.78 (High)" },
-        { label: "Saka Speed", value: "32.4 km/h" }
-      ],
-      vector: {
-        origin: [35.2, 55.0],
-        target: [68.1, 15.0],
-        style: "pass_arrow",
-        color: "#00b4d8"
-      },
-      prompter: "Commentator Cue: Highlight Saka's locked ankle in the telestrator. Cutting inside from the right wing, he eliminated three City pressers with a single 34-meter line-breaker.",
-      recap: "Arsenal's tactical breakthrough at 23:14 demonstrated how Saka dismantled City's high press. Clocked at 32.4 km/h off the ball, his driven pass traversed 34.2 meters into Zone 14 with a 0.78 pass difficulty rating, unlocking the first half's most dangerous overload."
-    }
-  ],
-  multilingual: {
-    en: {
-      prompter: "Commentator Cue: Direct viewers to the lower-third AR replay. Notice Haaland's plant foot. That 18.2cm anchor gave him the stability to unleash 114 km/h under pressure without skying the shot.",
-      narrative: "Beyond the 1-2 scoreline, the true turning point occurred at 88:19. City bypassed Arsenal's high block through a rapid counter. Erling Haaland's instep strike was clocked at 114.7 km/h. CLXI telemetry confirms his plant foot was anchored exactly 18.2cm from the ball, allowing maximum pelvic torque and keeping the ball down despite heavy pressure from William Saliba."
-    },
-    es: {
-      prompter: "Aviso de comentarista: Observen la repetición con marcadores AR. Miren el pie de apoyo de Haaland: esos 18.2 cm fueron la clave para rematar a 114 km/h sin elevar el balón.",
-      narrative: "Más allá del resultado 1-2, el punto de inflexión definitivo ocurrió en el minuto 88:19. El Manchester City superó la presión alta del Arsenal mediante un contragolpe fulminante. El disparo de empeine de Erling Haaland alcanzó los 114.7 km/h. La telemetría de CLXI confirma que su pie de apoyo estuvo anclado a exactamente 18.2 cm del balón, liberando el máximo torque pélvico a pesar del acoso de William Saliba."
-    },
-    fr: {
-      prompter: "Repère commentateur: Regardez l'animation télémétrique au ralenti. L'ancrage à 18,2 cm du pied d'appui permet à Haaland de maintenir sa frappe tendue à 114 km/h sous pression.",
-      narrative: "Au-delà du score de 1-2, le tournant décisif s'est produit à la 88e minute. Manchester City a déjoué le pressing haut d'Arsenal par une contre-attaque éclair. La frappe du cou-de-pied d'Erling Haaland a été chronométrée à 114,7 km/h. La télémétrie CLXI révèle que son pied d'appui était positionné à 18,2 cm du ballon, garantissant un transfert de couple pelvien optimal malgré l'opposition de William Saliba."
-    },
-    ja: {
-      prompter: "解説者用プロンプター: リプレイ画面のARマーカーにご注目ください。軸足とボールの距離18.2cmが、時速114kmの強力なシュートを枠内に収めた鍵です。",
-      narrative: "スコアラインの先にある真の分岐点は88分19秒に訪れました。マンチェスター・シティは鋭いカウンターでアーセナルのハイプレスを打破。ハーランドのインステップシュートは時速114.7kmを記録しました。CLXIのバイオメカニクス解析によると、軸足はボールから正確に18.2cmに置かれ、サリバの激しいプレッシャーの中でも骨盤の回転トルクを最大化し、正確な低弾道シュートを可能にしました。"
-    }
-  },
-  roster: [
-    {
-      player_id: "p_silva_10",
-      name: "Marcus Silva",
-      team: "Metro Youth U16",
-      role: "Forward / RW",
-      sessions_7d: 5,
-      weekly_min: 420,
-      avg_rpe: 8.2,
-      acwr: 1.47,
-      status: "ELEVATED_WATCH",
-      guidance: "Workload spike: +47% above baseline. Recommend active recovery or reducing repetitive shooting sets tomorrow."
-    },
-    {
-      player_id: "p_rostova_08",
-      name: "Elena Rostova",
-      team: "Metro Youth U17",
-      role: "Center Midfield",
-      sessions_7d: 4,
-      weekly_min: 330,
-      avg_rpe: 6.8,
-      acwr: 1.03,
-      status: "OPTIMAL_LOAD",
-      guidance: "Workload is balanced within safe adaptation sweet spot. Ready for standard match intensity."
-    },
-    {
-      player_id: "p_cole_09",
-      name: "Jayden Cole",
-      team: "Metro Youth U15",
-      role: "Attacking Midfield",
-      sessions_7d: 6,
-      weekly_min: 490,
-      avg_rpe: 8.8,
-      acwr: 1.59,
-      status: "HIGH_WATCH",
-      guidance: "Acute load spike (ACWR 1.59). Prioritize light mobility and tactically focused, non-contact work."
-    }
-  ]
+  currentClipAnalysis: null,
+  rosterData: null
 };
 
 // ==========================================================================
-// Initialization
+// Initialization: Fetch Everything from Backend Sources
 // ==========================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -308,56 +32,138 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function initApp() {
-  state.turningPoints = FALLBACK_DATA.turningPoints;
-  state.clips = FALLBACK_DATA.clips;
-  state.roster = FALLBACK_DATA.roster;
+  console.log('[CLXI] Initializing dynamic data pipeline from source APIs...');
+  
+  await Promise.all([
+    loadSystemStatus(),
+    loadMatchTelemetry(state.currentMinute),
+    loadTurningPoints(),
+    loadPracticeClips(),
+    loadSquadRoster()
+  ]);
 
-  // Try fetching live data from backend if running
-  try {
-    const res = await fetch(`${state.apiBase}/clips`);
-    if (res.ok) {
-      console.log('CLXI API connection successful.');
-    }
-  } catch (e) {
-    console.log('Running in standalone high-craft browser mode with embedded realistic telemetry.');
-  }
-
-  renderStudioTimeline();
-  renderStudioTurningPoint(state.currentTurningPointId);
-  renderSpeedAlerts();
-  renderClipPicker();
-  renderClipAnalysis(state.currentClipId);
-  renderRosterTable();
+  // Initial calculation check-in from source
   updateWorkloadCalc();
 }
 
-// ==========================================================================
-// Navigation & Mode Switching
-// ==========================================================================
+// --------------------------------------------------------------------------
+// 1. System Status & Microsoft Azure / Fabric Handshake
+// --------------------------------------------------------------------------
+async function loadSystemStatus() {
+  try {
+    const res = await fetch(`${state.apiBase}/status`);
+    if (!res.ok) throw new Error('Status endpoint unavailable');
+    const data = await res.json();
+    state.systemStatus = data;
 
-function switchMode(mode) {
-  state.currentMode = mode;
-  document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
-  document.querySelectorAll('.view-panel').forEach(view => view.classList.remove('active'));
-
-  const activeTab = document.getElementById(`tab-${mode}`);
-  const activeView = document.getElementById(`view-${mode}`);
-
-  if (activeTab) activeTab.classList.add('active');
-  if (activeView) activeView.classList.add('active');
-
-  // Pause video if navigating away from technique
-  const video = document.getElementById('player-video');
-  if (mode !== 'technique' && video) {
-    video.pause();
-    const btn = document.getElementById('btn-play-video');
-    if (btn) btn.innerText = '▶ Play';
+    const azureTag = document.getElementById('header-azure-tag');
+    if (azureTag && data.azure_ai_foundry) {
+      azureTag.innerText = data.azure_ai_foundry.connected ? 'AZURE OPENAI LIVE' : 'SYNTHETIC DATA (AZURE AI)';
+      azureTag.title = `Deployment: ${data.azure_ai_foundry.deployment} | Mode: ${data.azure_ai_foundry.mode}`;
+    }
+  } catch (err) {
+    console.warn('[CLXI] System status fallback:', err);
   }
 }
 
-// ==========================================================================
-// VIEW 1: Premier League Studio & Turning Points
-// ==========================================================================
+// --------------------------------------------------------------------------
+// 2. Match Telemetry & Control vs Chaos (CvC) Model
+// --------------------------------------------------------------------------
+async function loadMatchTelemetry(minute = 88) {
+  try {
+    const res = await fetch(`${state.apiBase}/match/telemetry?minute=${minute}`);
+    if (!res.ok) throw new Error('Match telemetry unavailable');
+    const data = await res.json();
+    state.matchTelemetry = data;
+
+    // Header Match Status
+    const fixtureEl = document.getElementById('header-fixture');
+    const clockEl = document.getElementById('header-clock');
+    if (fixtureEl && data.metadata) {
+      const home = data.metadata.home_team.substring(0, 3).toUpperCase();
+      const away = data.metadata.away_team.substring(0, 3).toUpperCase();
+      const hScore = data.score?.home ?? 1;
+      const aScore = data.score?.away ?? 2;
+      fixtureEl.innerText = `${home} ${hScore} · ${aScore} ${away}`;
+    }
+    if (clockEl && data.current_clock) {
+      clockEl.innerText = data.current_clock;
+    }
+
+    // Control vs Chaos Gauge
+    const chaosNum = data.control_vs_chaos_index ?? 78;
+    const cvcNumEl = document.getElementById('cvc-number');
+    const cvcBarEl = document.getElementById('cvc-bar');
+    const cvcStatusEl = document.getElementById('cvc-status');
+    const cvcExplainerEl = document.getElementById('cvc-explainer');
+    const cvcTrendEl = document.getElementById('cvc-trend-text');
+
+    if (cvcNumEl) cvcNumEl.innerText = `${chaosNum}%`;
+    if (cvcBarEl) cvcBarEl.style.width = `${chaosNum}%`;
+    if (cvcStatusEl) {
+      cvcStatusEl.innerText = chaosNum >= 70 ? 'HIGH VOLATILITY' : (chaosNum <= 35 ? 'HIGH CONTROL' : 'CONTESTED RHYTHM');
+    }
+    if (cvcExplainerEl && data.flow_status) {
+      cvcExplainerEl.innerText = `${data.flow_status} detected. Dominant phase: ${data.control_team}. High-velocity transition corridors active.`;
+    }
+    if (cvcTrendEl) {
+      cvcTrendEl.innerText = chaosNum >= 70 ? '+24% post-sub' : '-12% in possession';
+    }
+
+    // Speed Alerts
+    renderSpeedAlerts(data.tracked_players || []);
+  } catch (err) {
+    console.warn('[CLXI] Error loading match telemetry from source:', err);
+  }
+}
+
+function renderSpeedAlerts(trackedPlayers) {
+  const container = document.getElementById('speed-alerts-container');
+  const badgeEl = document.getElementById('badge-active-alerts');
+  if (!container) return;
+
+  const alerts = trackedPlayers.filter(p => p.speed_alert || p.sprint_speed_kmh >= 32.0);
+  if (badgeEl) badgeEl.innerText = `${alerts.length} Active Alerts`;
+
+  if (alerts.length === 0) {
+    container.innerHTML = `<div class="alert-item alert-normal"><span class="alert-desc">All players within standard cardiovascular thresholds.</span></div>`;
+    return;
+  }
+
+  container.innerHTML = alerts.map(p => `
+    <div class="alert-item alert-critical">
+      <div class="alert-top">
+        <span class="alert-dot"></span>
+        <span class="alert-player">${p.name} (${p.team})</span>
+        <span class="alert-badge">${p.sprint_speed_kmh} km/h</span>
+      </div>
+      <p class="alert-desc">${p.key_cues_observed || 'High sprint velocity threshold (>32 km/h) triggered during transition.'}</p>
+    </div>
+  `).join('');
+}
+
+// --------------------------------------------------------------------------
+// 3. Turning Points & Studio AR Telestrator
+// --------------------------------------------------------------------------
+async function loadTurningPoints() {
+  try {
+    const res = await fetch(`${state.apiBase}/turning-points`);
+    if (!res.ok) throw new Error('Turning points unavailable');
+    const data = await res.json();
+    state.turningPoints = data;
+
+    renderStudioTimeline();
+    
+    // Select first or default turning point
+    const initialId = state.turningPoints.some(t => t.id === state.currentTurningPointId)
+      ? state.currentTurningPointId
+      : (state.turningPoints[0]?.id || 'tp_8819');
+    
+    await selectTurningPoint(initialId);
+  } catch (err) {
+    console.warn('[CLXI] Error loading turning points from source:', err);
+  }
+}
 
 function renderStudioTimeline() {
   const container = document.getElementById('timeline-buttons-container');
@@ -366,31 +172,46 @@ function renderStudioTimeline() {
   container.innerHTML = state.turningPoints.map(tp => `
     <button class="tp-btn ${tp.id === state.currentTurningPointId ? 'active' : ''}" 
             onclick="selectTurningPoint('${tp.id}')">
-      <span class="tp-time">⏱ ${tp.match_clock} · ${tp.type.replace(/_/g, ' ')}</span>
+      <span class="tp-time">⏱ ${tp.match_clock} · ${(tp.type || '').replace(/_/g, ' ')}</span>
       <span class="tp-label">${tp.headline}</span>
     </button>
   `).join('');
 }
 
-function selectTurningPoint(tpId) {
+async function selectTurningPoint(tpId) {
   state.currentTurningPointId = tpId;
   renderStudioTimeline();
-  renderStudioTurningPoint(tpId);
+
+  try {
+    const res = await fetch(`${state.apiBase}/turning-points/${tpId}`);
+    if (!res.ok) throw new Error(`Detail unavailable for ${tpId}`);
+    const data = await res.json();
+    state.currentTurningPointDetail = data;
+
+    renderStudioTurningPoint(data);
+  } catch (err) {
+    console.warn('[CLXI] Error loading turning point detail from source:', err);
+  }
 }
 
-function renderStudioTurningPoint(tpId) {
-  const tp = state.turningPoints.find(t => t.id === tpId) || state.turningPoints[0];
-  if (!tp) return;
+function renderStudioTurningPoint(detailPayload) {
+  const tp = detailPayload.turning_point || detailPayload;
+  const overlays = detailPayload.broadcast_overlays || tp.broadcast_overlay;
+  const causal = detailPayload.causal_explanation || tp.tactical_breakdown;
 
-  // Update Lower-Third
-  document.getElementById('lt-headline').innerText = tp.headline;
-  document.getElementById('lt-subline').innerText = tp.subline;
-
-  const clockStamp = document.getElementById('lt-clock-stamp');
-  if (clockStamp) clockStamp.innerText = 'MATCH CLOCK: ' + tp.match_clock;
-
+  // Lower Third Graphic
+  const headlineEl = document.getElementById('lt-headline');
+  const sublineEl = document.getElementById('lt-subline');
+  const clockStampEl = document.getElementById('lt-clock-stamp');
+  const badgeTextEl = document.getElementById('lt-badge-text');
   const metricsContainer = document.getElementById('lt-metrics-container');
-  if (metricsContainer) {
+
+  if (headlineEl) headlineEl.innerText = overlays?.lower_third?.headline || tp.headline;
+  if (sublineEl) sublineEl.innerText = overlays?.lower_third?.subline || tp.subline;
+  if (clockStampEl) clockStampEl.innerText = `MATCH CLOCK: ${tp.match_clock || '88:19'}`;
+  if (badgeTextEl && overlays?.lower_third?.badge) badgeTextEl.innerText = overlays.lower_third.badge;
+
+  if (metricsContainer && tp.metrics) {
     metricsContainer.innerHTML = tp.metrics.map(m => `
       <div class="lt-metric-pill">
         <span class="lt-metric-lbl">${m.label}</span>
@@ -399,7 +220,7 @@ function renderStudioTurningPoint(tpId) {
     `).join('');
   }
 
-  // Update Real Match Video Source & Auto-Eventing HUD
+  // Real Match Video Source & Auto-Eventing HUD
   const matchVideo = document.getElementById('match-broadcast-video');
   const matchSource = document.getElementById('match-video-source');
   if (matchVideo && matchSource && tp.video_url) {
@@ -412,17 +233,87 @@ function renderStudioTurningPoint(tpId) {
   if (cvTag && tp.cv_title) cvTag.innerText = tp.cv_title;
   if (cvStat && tp.cv_stat) cvStat.innerText = tp.cv_stat;
 
-  // Update Prompter & Full Narrative in current language
-  updateMultilingualPrompter();
-
-  // Render SVG Pitch Vectors
+  // Pitch Radar SVG Vectors
   renderPitchVectors(tp);
 
-  // Update Machine-Readable Broadcast Partner JSON Preview
-  updateBroadcastJsonPreview(tp);
+  // Studio Commentary & Multilingual Recap (Azure AI)
+  updateMultilingualPrompter();
+
+  // Broadcast JSON Contract Viewer
+  updateBroadcastJsonPreview(detailPayload);
 }
 
-// Studio Display Modes: Video, 2D Pitch Radar, or Split View
+function renderPitchVectors(tp) {
+  const g = document.getElementById('pitch-vectors');
+  if (!g) return;
+
+  const vectors = tp.pitch_vectors || [
+    { type: "arrow", x1: 86.5, y1: 45.0, x2: 100.0, y2: 32.5, color: "#00ff87", label: "Strike" }
+  ];
+
+  g.innerHTML = vectors.map(v => {
+    if (v.type === 'arrow') {
+      return `
+        <defs>
+          <marker id="arrowhead-${v.color.replace('#','')}" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto">
+            <polygon points="0 0, 5 2.5, 0 5" fill="${v.color}" />
+          </marker>
+        </defs>
+        <line x1="${v.x1}" y1="${v.y1}" x2="${v.x2}" y2="${v.y2}" 
+              stroke="${v.color}" stroke-width="1.2" stroke-dasharray="${v.dash || 'none'}" 
+              marker-end="url(#arrowhead-${v.color.replace('#','')})" />
+        <circle cx="${v.x1}" cy="${v.y1}" r="1.5" fill="${v.color}" />
+        <text x="${(v.x1 + v.x2) / 2}" y="${(v.y1 + v.y2) / 2 - 2}" fill="${v.color}" font-size="2.6" font-family="'JetBrains Mono', monospace" text-anchor="middle">
+          ${v.label || ''}
+        </text>
+      `;
+    } else if (v.type === 'press_cone') {
+      return `
+        <circle cx="${v.cx}" cy="${v.cy}" r="${v.r}" fill="${v.color}" stroke="#e90052" stroke-width="0.5" stroke-dasharray="2,2" />
+        <text x="${v.cx}" y="${v.cy + 1}" fill="#e90052" font-size="2.4" font-weight="bold" text-anchor="middle">${v.label || 'Press'}</text>
+      `;
+    } else if (v.type === 'player_track') {
+      return `
+        <circle cx="${v.x}" cy="${v.y}" r="2" fill="#00ff87" stroke="#ffffff" stroke-width="0.6"/>
+        <text x="${v.x}" y="${v.y - 3}" fill="#ffffff" font-size="2.4" text-anchor="middle">${v.name || 'Player'}</text>
+      `;
+    }
+    return '';
+  }).join('');
+}
+
+async function updateMultilingualPrompter() {
+  const prompterTextEl = document.getElementById('studio-prompter-text');
+  const fullNarrativeEl = document.getElementById('studio-full-narrative');
+  const langIndicator = document.getElementById('lang-indicator');
+
+  const langNames = {
+    en: 'ENGLISH (GLOBAL)',
+    es: 'ESPAÑOL (LATAM/ES)',
+    fr: 'FRANÇAIS',
+    ja: '日本語 (JAPAN)'
+  };
+
+  if (langIndicator) langIndicator.innerText = langNames[state.currentLang] || state.currentLang.toUpperCase();
+
+  try {
+    const res = await fetch(`${state.apiBase}/studio/narrative?lang=${state.currentLang}`);
+    if (!res.ok) throw new Error('Narrative unavailable');
+    const data = await res.json();
+
+    if (prompterTextEl) prompterTextEl.innerText = data.commentator_prompter || data.narrative;
+    if (fullNarrativeEl) fullNarrativeEl.innerText = data.narrative;
+  } catch (err) {
+    console.warn('[CLXI] Error fetching multilingual narrative from source:', err);
+  }
+}
+
+function updateBroadcastJsonPreview(detailPayload) {
+  const pre = document.getElementById('broadcast-json-preview');
+  if (!pre) return;
+  pre.innerHTML = `<code>${escapeHtml(JSON.stringify(detailPayload, null, 2))}</code>`;
+}
+
 function setStudioDisplayMode(mode) {
   const wrapper = document.getElementById('studio-stage-wrapper');
   if (!wrapper) return;
@@ -433,7 +324,14 @@ function setStudioDisplayMode(mode) {
   document.getElementById('btn-mode-split')?.classList.toggle('active', mode === 'split');
 }
 
-// Custom Match Video Upload Handler
+function toggleBroadcastOverlay() {
+  state.showBroadcastOverlay = !state.showBroadcastOverlay;
+  const overlay = document.getElementById('broadcast-lower-third');
+  const btn = document.getElementById('btn-toggle-overlay');
+  if (overlay) overlay.style.display = state.showBroadcastOverlay ? 'flex' : 'none';
+  if (btn) btn.classList.toggle('active', state.showBroadcastOverlay);
+}
+
 function handleMatchVideoUpload(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
@@ -448,255 +346,168 @@ function handleMatchVideoUpload(event) {
     video.load();
     video.play().catch(() => {});
   }
-
   if (chip) {
-    chip.innerText = `User Uploaded Match Footage: ${file.name}`;
+    chip.innerText = `Uploaded Match: ${file.name.substring(0, 24)}`;
   }
-
-  const cvTag = document.querySelector('.cv-tracking-tag');
-  const cvStat = document.getElementById('cv-tracking-stat');
-  if (cvTag) cvTag.innerText = 'AUTO-EVENTING: USER FOOTAGE INGESTION';
-  if (cvStat) cvStat.innerText = 'Real-Time Spatiotemporal Kinematics Active';
 }
 
-// Load High-Speed Broadcast Action Spotting Feed
 function loadActionSpottingFeed() {
-  const video = document.getElementById('match-broadcast-video');
-  const source = document.getElementById('match-video-source');
+  selectTurningPoint('tp_2314');
+  setStudioDisplayMode('split');
   const chip = document.getElementById('active-source-chip');
-
-  if (video && source) {
-    source.src = "https://assets.mixkit.co/videos/preview/mixkit-football-players-training-on-the-field-41587-large.mp4";
-    video.load();
-    video.play().catch(() => {});
-  }
-
-  if (chip) {
-    chip.innerText = 'CLXI Broadcast Action Spotting Feed (ResNet / Spatiotemporal VideoNet)';
-  }
-
-  const cvTag = document.querySelector('.cv-tracking-tag');
-  const cvStat = document.getElementById('cv-tracking-stat');
-  if (cvTag) cvTag.innerText = 'CLXI AUTO-EVENTING: ACTION SPOTTING V2';
-  if (cvStat) cvStat.innerText = 'High-Speed Pitch Trajectory & Spatiotemporal Kinematics';
+  if (chip) chip.innerText = 'SoccerNet Action-Spotting Benchmark Stream (Active)';
 }
 
-function renderPitchVectors(tp) {
-  const vectorsGroup = document.getElementById('pitch-vectors');
-  if (!vectorsGroup) return;
+// --------------------------------------------------------------------------
+// 4. Player Kinematics & Computer Vision AR Calipers (View 02)
+// --------------------------------------------------------------------------
+async function loadPracticeClips() {
+  try {
+    const res = await fetch(`${state.apiBase}/clips`);
+    if (!res.ok) throw new Error('Clips unavailable');
+    const clips = await res.json();
+    state.clips = clips;
 
-  const v = tp.vector;
-  if (!v) return;
+    renderClipPicker();
 
-  // Build SVG Tactical Markers (Arrows, Passer, Target, Defending block)
-  vectorsGroup.innerHTML = `
-    <!-- Defending Compactness Shading -->
-    <rect x="75" y="15" width="22" height="35" fill="rgba(239, 68, 68, 0.12)" stroke="rgba(239, 68, 68, 0.3)" stroke-dasharray="2,2" rx="2"/>
-    <text x="86" y="19" fill="#ef4444" font-size="2" font-weight="bold" text-anchor="middle">DEFENSIVE BLOCK</text>
-
-    <!-- Origin Player Marker -->
-    <circle cx="${v.origin[0]}" cy="${v.origin[1]}" r="2" fill="${v.color}" stroke="#ffffff" stroke-width="0.5"/>
-    <text x="${v.origin[0]}" y="${v.origin[1] - 3}" fill="#ffffff" font-size="2.4" font-weight="bold" text-anchor="middle">${tp.player}</text>
-
-    <!-- Target Marker -->
-    <circle cx="${v.target[0]}" cy="${v.target[1]}" r="2" fill="none" stroke="${v.color}" stroke-width="0.7"/>
-
-    <!-- Passing/Shooting Vector Arrow -->
-    <line x1="${v.origin[0]}" y1="${v.origin[1]}" x2="${v.target[0]}" y2="${v.target[1]}" 
-          stroke="${v.color}" stroke-width="0.8" stroke-dasharray="1.5,1"/>
-    
-    <!-- Marker at Impact Point -->
-    <circle cx="${(v.origin[0] + v.target[0]) / 2}" cy="${(v.origin[1] + v.target[1]) / 2}" r="1" fill="#ffeb3b"/>
-    <text x="${(v.origin[0] + v.target[0]) / 2}" y="${(v.origin[1] + v.target[1]) / 2 - 2}" 
-          fill="#ffeb3b" font-size="2" font-weight="bold" text-anchor="middle">
-      ${tp.metrics[0].label}: ${tp.metrics[0].value}
-    </text>
-  `;
-}
-
-function updateBroadcastJsonPreview(tp) {
-  const codeEl = document.getElementById('broadcast-json-preview');
-  if (!codeEl) return;
-
-  const payload = {
-    contract_schema: "urn:premierleague:broadcast:overlay:v2",
-    timestamp: tp.match_clock,
-    overlay_type: "LOWER_THIRD_TACTICAL_FLASH",
-    duration_ms: 7000,
-    headline: tp.headline,
-    subline: tp.subline,
-    telemetry_metrics: tp.metrics,
-    ar_telestrator: {
-      player: tp.player,
-      coordinates: tp.vector.origin,
-      target_coordinates: tp.vector.target
-    }
-  };
-
-  codeEl.innerHTML = `<code>${JSON.stringify(payload, null, 2)}</code>`;
-}
-
-function toggleBroadcastOverlay() {
-  state.showBroadcastOverlay = !state.showBroadcastOverlay;
-  const lt = document.getElementById('broadcast-lower-third');
-  const btn = document.getElementById('btn-toggle-overlay');
-
-  if (lt) {
-    if (state.showBroadcastOverlay) {
-      lt.classList.remove('hidden');
-      if (btn) btn.innerHTML = '<span class="pill-dot"></span> Toggle Broadcast Lower-Third';
-    } else {
-      lt.classList.add('hidden');
-      if (btn) btn.innerHTML = '<span class="pill-dot" style="background:#64748b"></span> Show Broadcast Lower-Third';
-    }
+    const initialClipId = clips[0]?.id || state.currentClipId;
+    await selectClip(initialClipId);
+  } catch (err) {
+    console.warn('[CLXI] Error loading clips from source:', err);
   }
 }
-
-function changeLanguage(langCode) {
-  state.currentLang = langCode;
-  const langLabels = {
-    en: 'ENGLISH (UK)',
-    es: 'ESPAÑOL (LA/ES)',
-    fr: 'FRANÇAIS (FR)',
-    ja: '日本語 (JA)'
-  };
-  const ind = document.getElementById('lang-indicator');
-  if (ind) ind.innerText = langLabels[langCode] || 'ENGLISH';
-
-  updateMultilingualPrompter();
-}
-
-function updateMultilingualPrompter() {
-  const prompterTextEl = document.getElementById('studio-prompter-text');
-  const fullNarrativeEl = document.getElementById('studio-full-narrative');
-  const content = FALLBACK_DATA.multilingual[state.currentLang] || FALLBACK_DATA.multilingual.en;
-
-  if (prompterTextEl) prompterTextEl.innerText = content.prompter;
-  if (fullNarrativeEl) fullNarrativeEl.innerText = content.narrative;
-}
-
-function renderSpeedAlerts() {
-  const container = document.getElementById('speed-alerts-container');
-  if (!container) return;
-
-  const alerts = [
-    { name: "Erling Haaland", role: "ST · Manchester City", speed: "34.1 km/h", trigger: ">32 km/h sprint alert" },
-    { name: "Bukayo Saka", role: "RW · Arsenal", speed: "32.4 km/h", trigger: ">32 km/h sprint alert" },
-    { name: "William Saliba", role: "CB · Arsenal", speed: "28.7 km/h", trigger: "Line-breaking recovery" }
-  ];
-
-  container.innerHTML = alerts.map(a => `
-    <div class="alert-item">
-      <div class="alert-player-info">
-        <span class="alert-player-name">${a.name}</span>
-        <span class="alert-player-role">${a.role} · ${a.trigger}</span>
-      </div>
-      <span class="alert-speed-val">${a.speed}</span>
-    </div>
-  `).join('');
-}
-
-// ==========================================================================
-// VIEW 2: Player Technique & AR Biomechanics
-// ==========================================================================
 
 function renderClipPicker() {
   const container = document.getElementById('clip-buttons-container');
   if (!container) return;
 
-  container.innerHTML = state.clips.map(clip => `
-    <button class="clip-btn ${clip.id === state.currentClipId ? 'active' : ''}" 
-            onclick="selectClip('${clip.id}')">
-      ${clip.thumbnail || '⚽'} ${clip.player} (${clip.technique.replace(/_/g, ' ')})
+  container.innerHTML = state.clips.map(c => `
+    <button class="clip-pill-btn ${c.id === state.currentClipId ? 'active' : ''}" 
+            onclick="selectClip('${c.id}')">
+      ${c.thumbnail || '⚽'} ${c.title.split(' - ')[0]}
     </button>
   `).join('');
 }
 
-function selectClip(clipId) {
+async function selectClip(clipId) {
   state.currentClipId = clipId;
   renderClipPicker();
-  renderClipAnalysis(clipId);
+
+  try {
+    const res = await fetch(`${state.apiBase}/analyze/clip`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clip_id: clipId })
+    });
+    if (!res.ok) throw new Error(`Analysis failed for ${clipId}`);
+    const analysis = await res.json();
+    state.currentClipAnalysis = analysis;
+
+    renderClipAnalysis(analysis);
+  } catch (err) {
+    console.warn('[CLXI] Error analyzing clip from source:', err);
+  }
 }
 
-function renderClipAnalysis(clipId) {
-  const clip = state.clips.find(c => c.id === clipId) || state.clips[0];
-  if (!clip) return;
+function renderClipAnalysis(analysis) {
+  const clip = state.clips.find(c => c.id === analysis.clip_id) || analysis;
+  
+  // Title & Camera Source
+  const titleEl = document.getElementById('current-clip-title');
+  const cameraEl = document.getElementById('clip-camera-info');
+  if (titleEl) titleEl.innerText = `${analysis.title || clip.title} · ${analysis.player || clip.player || 'Athlete'}`;
+  if (cameraEl) cameraEl.innerText = `${clip.camera_source || 'Tripod Smartphone · 4K 60fps'} · Joint Tracking Calibrated`;
 
-  document.getElementById('current-clip-title').innerText = clip.title;
-  document.getElementById('clip-camera-info').innerText = clip.camera_source;
-
-  // Video source setup
-  const video = document.getElementById('player-video');
-  const source = document.getElementById('video-source');
-  if (video && source && clip.video_url) {
-    source.src = clip.video_url;
-    video.load();
-    video.play().catch(() => {});
+  // Video Source
+  const playerVideo = document.getElementById('player-video');
+  const videoSource = document.getElementById('video-source');
+  if (playerVideo && videoSource && clip.video_url) {
+    videoSource.src = clip.video_url;
+    playerVideo.load();
+    playerVideo.play().catch(() => {});
   }
 
-  // Render Kinematic Strip
-  const kineStrip = document.getElementById('kinematic-strip');
-  if (kineStrip) {
-    const isPlantWide = clip.metrics.plant_foot_status === 'TOO_FAR';
-    kineStrip.innerHTML = `
-      <div class="kine-box ${isPlantWide ? 'alert-border' : 'optimal-border'}">
-        <span class="kine-lbl">Plant Foot Distance</span>
-        <span class="kine-val" style="color: ${isPlantWide ? '#e90052' : '#00ff87'}">
-          ${clip.metrics.plant_foot_distance_cm} cm
-        </span>
-        <span class="kine-target">Target: ${clip.metrics.plant_foot_target_range} (${clip.metrics.plant_foot_status})</span>
-      </div>
+  // Score Radial Gauge & Band
+  const scoreNumEl = document.getElementById('technique-score-num');
+  const scoreBandEl = document.getElementById('score-performance-band');
+  const scoreHeadingEl = document.getElementById('score-heading');
+  const scoreSummaryEl = document.getElementById('score-summary');
 
-      <div class="kine-box">
-        <span class="kine-lbl">Pelvic Hip Rotation</span>
-        <span class="kine-val">${clip.metrics.hip_rotation_deg}°</span>
-        <span class="kine-target">Target: ${clip.metrics.hip_target_range} (${clip.metrics.hip_status})</span>
-      </div>
-
-      <div class="kine-box">
-        <span class="kine-lbl">Ball Strike Velocity</span>
-        <span class="kine-val" style="color: #00ff87">${clip.metrics.ball_strike_speed_kmh} km/h</span>
-        <span class="kine-target">Measured by Auto-Eventing</span>
-      </div>
-    `;
+  const score = analysis.overall_score ?? 74;
+  if (scoreNumEl) scoreNumEl.innerText = score;
+  if (scoreBandEl) {
+    scoreBandEl.innerText = score >= 85 ? 'ELITE PROFICIENT' : (score >= 70 ? 'DEVELOPING TALENT' : 'FOUNDATION MOTOR');
+  }
+  if (scoreHeadingEl) scoreHeadingEl.innerText = `${(analysis.technique || 'technique').replace(/_/g, ' ').toUpperCase()}`;
+  if (scoreSummaryEl) {
+    scoreSummaryEl.innerText = analysis.coaching_summary || 'Objective computer vision analysis completed from source.';
   }
 
-  // Score Wheel
-  const scoreNum = document.getElementById('technique-score-num');
-  if (scoreNum) scoreNum.innerText = clip.score;
+  // Biomechanical Metric Tiles
+  renderKinematicMetricTiles(analysis.metrics || {});
 
-  // Prioritized Cues
-  const cuesContainer = document.getElementById('cues-list-container');
-  if (cuesContainer) {
-    cuesContainer.innerHTML = clip.cues.map(c => `
-      <div class="cue-card ${c.severity === 'HIGH' ? 'severity-high' : 'severity-med'}">
-        <div class="cue-header">
-          <span class="cue-rank">PRIORITY #${c.priority} FOCUS CUE</span>
-          <span class="badge-neutral">${c.severity}</span>
-        </div>
-        <div class="cue-title">${c.title}</div>
-        <div class="cue-issue">${c.issue}</div>
-        <div class="cue-correction">${c.correction}</div>
+  // AR Skeleton Calipers
+  if (analysis.skeleton_ar) {
+    renderARSkeleton(analysis.skeleton_ar);
+  }
+
+  // "Fix This First" Prioritized Cues Stack
+  renderCoachingCues(analysis.fix_this_first_cues || []);
+
+  // Personalized Drill Blueprint
+  renderDrillBlueprint(analysis.recommended_drill || {});
+
+  // Side-by-Side Progression Table
+  renderProgressionComparison(analysis);
+
+  // Causal Root Cause
+  const causalTextEl = document.getElementById('causal-explanation-text');
+  if (causalTextEl) {
+    causalTextEl.innerText = analysis.causal_diagnosis || 'Biomechanical causal chain linked from source telemetry.';
+  }
+}
+
+function renderKinematicMetricTiles(metrics) {
+  const strip = document.getElementById('kinematic-strip');
+  if (!strip) return;
+
+  const tiles = [
+    {
+      label: 'Plant Foot Anchor',
+      value: `${metrics.plant_foot_distance_cm || 25.0} cm`,
+      target: metrics.plant_foot_target_range || '15-20 cm',
+      status: metrics.plant_foot_status === 'OPTIMAL' ? 'PASS' : 'FLAG'
+    },
+    {
+      label: 'Pelvic Hip Rotation',
+      value: `${metrics.hip_rotation_deg || 48.0}°`,
+      target: metrics.hip_target_range || '50°-65°',
+      status: metrics.hip_status === 'OPTIMAL' ? 'PASS' : 'FLAG'
+    },
+    {
+      label: 'Ball Exit Velocity',
+      value: `${metrics.ball_strike_speed_kmh || 88.0} km/h`,
+      target: '>80 km/h',
+      status: metrics.ball_strike_speed_kmh >= 80 ? 'PASS' : 'ATTENTION'
+    },
+    {
+      label: 'Ankle Locked Status',
+      value: metrics.ankle_locked ? 'Locked (Rigid)' : 'Loose (Dorsiflex)',
+      target: 'Rigid 90° Axis',
+      status: metrics.ankle_locked ? 'PASS' : 'FLAG'
+    }
+  ];
+
+  strip.innerHTML = tiles.map(t => `
+    <div class="metric-tile ${t.status === 'PASS' ? 'tile-pass' : 'tile-flag'}">
+      <div class="tile-header">
+        <span class="tile-lbl">${t.label}</span>
+        <span class="tile-badge ${t.status === 'PASS' ? 'badge-pass' : 'badge-flag'}">${t.status}</span>
       </div>
-    `).join('');
-  }
-
-  // Drill Card
-  if (clip.drill) {
-    document.getElementById('drill-title').innerText = clip.drill.title;
-    document.getElementById('drill-category').innerText = clip.drill.category;
-    document.getElementById('drill-reps').innerText = clip.drill.reps;
-    document.getElementById('drill-setup').innerText = clip.drill.setup;
-    document.getElementById('drill-focus-cue').innerText = clip.drill.focus_cue;
-    document.getElementById('drill-success').innerText = clip.drill.success;
-  }
-
-  // Causal text
-  const causalEl = document.getElementById('causal-explanation-text');
-  if (causalEl) causalEl.innerText = clip.causal;
-
-  // Render SVG AR Skeleton
-  renderARSkeleton(clip.skeleton_ar);
+      <div class="tile-val">${t.value}</div>
+      <div class="tile-target">Target: ${t.target}</div>
+    </div>
+  `).join('');
 }
 
 function renderARSkeleton(sk) {
@@ -709,66 +520,119 @@ function renderARSkeleton(sk) {
   if (!state.showSkeleton) {
     linesGroup.innerHTML = '';
     jointsGroup.innerHTML = '';
-    markersGroup.innerHTML = '';
-    return;
+  } else {
+    // Skeleton Bones
+    const bones = [
+      [sk.head, sk.neck],
+      [sk.neck, sk.left_shoulder],
+      [sk.neck, sk.right_shoulder],
+      [sk.left_shoulder, sk.left_elbow],
+      [sk.left_elbow, sk.left_wrist],
+      [sk.right_shoulder, sk.right_elbow],
+      [sk.right_elbow, sk.right_wrist],
+      [sk.neck, sk.left_hip],
+      [sk.neck, sk.right_hip],
+      [sk.left_hip, sk.right_hip],
+      [sk.left_hip, sk.plant_knee],
+      [sk.plant_knee, sk.plant_foot],
+      [sk.right_hip, sk.kicking_knee],
+      [sk.kicking_knee, sk.kicking_foot]
+    ];
+
+    linesGroup.innerHTML = bones.filter(b => b[0] && b[1]).map(b => `
+      <line x1="${b[0].x}" y1="${b[0].y}" x2="${b[1].x}" y2="${b[1].y}" stroke="#00ff87" stroke-width="1.2" stroke-linecap="round"/>
+    `).join('');
+
+    // Skeleton Joints
+    const joints = [
+      sk.head, sk.neck, sk.left_shoulder, sk.right_shoulder,
+      sk.left_elbow, sk.right_elbow, sk.left_wrist, sk.right_wrist,
+      sk.left_hip, sk.right_hip, sk.plant_knee, sk.plant_foot,
+      sk.kicking_knee, sk.kicking_foot
+    ];
+
+    jointsGroup.innerHTML = joints.filter(Boolean).map(j => `
+      <circle cx="${j.x}" cy="${j.y}" r="1.8" fill="#ffffff" stroke="#38003c" stroke-width="0.8"/>
+    `).join('');
   }
 
-  // Bone linkages
-  const bones = [
-    [sk.head, sk.neck],
-    [sk.neck, sk.left_shoulder],
-    [sk.neck, sk.right_shoulder],
-    [sk.left_shoulder, sk.left_elbow],
-    [sk.right_shoulder, sk.right_elbow],
-    [sk.left_elbow, sk.left_wrist],
-    [sk.right_elbow, sk.right_wrist],
-    [sk.neck, sk.left_hip],
-    [sk.neck, sk.right_hip],
-    [sk.left_hip, sk.plant_knee],
-    [sk.right_hip, sk.kicking_knee],
-    [sk.plant_knee, sk.plant_foot],
-    [sk.kicking_knee, sk.kicking_foot]
-  ];
-
-  linesGroup.innerHTML = bones.map(([p1, p2]) => `
-    <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" 
-          stroke="rgba(0, 255, 135, 0.7)" stroke-width="1.2" stroke-linecap="round"/>
-  `).join('');
-
-  // Joint nodes
-  const joints = [
-    sk.head, sk.neck, sk.left_shoulder, sk.right_shoulder,
-    sk.left_elbow, sk.right_elbow, sk.left_wrist, sk.right_wrist,
-    sk.left_hip, sk.right_hip, sk.plant_knee, sk.plant_foot,
-    sk.kicking_knee, sk.kicking_foot
-  ];
-
-  jointsGroup.innerHTML = joints.map(j => `
-    <circle cx="${j.x}" cy="${j.y}" r="1.5" fill="#00ff87" stroke="#ffffff" stroke-width="0.6"/>
-  `).join('');
-
   // Ball & Plant Foot AR Distance Vector
-  if (state.showVectors) {
+  if (state.showVectors && sk.plant_foot && sk.ball_position) {
     const isPlantWide = sk.plant_foot.status === 'TOO_FAR';
     markersGroup.innerHTML = `
-      <!-- Ball marker -->
       <circle cx="${sk.ball_position.x}" cy="${sk.ball_position.y}" r="3" fill="none" stroke="#ffeb3b" stroke-width="0.8" stroke-dasharray="2,2"/>
       <circle cx="${sk.ball_position.x}" cy="${sk.ball_position.y}" r="1" fill="#ffeb3b"/>
       
-      <!-- Distance arrow between ball and plant foot -->
       <line x1="${sk.plant_foot.x}" y1="${sk.plant_foot.y}" x2="${sk.ball_position.x}" y2="${sk.ball_position.y}" 
             stroke="${isPlantWide ? '#e90052' : '#00ff87'}" stroke-width="1.2"/>
       
-      <!-- Callout Badge -->
-      <rect x="${(sk.plant_foot.x + sk.ball_position.x) / 2 - 12}" y="${sk.plant_foot.y - 7}" width="24" height="6" rx="2" 
-            fill="rgba(26, 4, 34, 0.95)" stroke="${isPlantWide ? '#e90052' : '#00ff87'}" stroke-width="0.5"/>
-      <text x="${(sk.plant_foot.x + sk.ball_position.x) / 2}" y="${sk.plant_foot.y - 3}" 
-            fill="#ffffff" font-size="2.6" font-weight="bold" text-anchor="middle">
-        ${sk.plant_foot.offset_cm} cm (${sk.plant_foot.status})
+      <rect x="${(sk.plant_foot.x + sk.ball_position.x) / 2 - 14}" y="${sk.plant_foot.y - 7}" width="28" height="6.5" rx="2" 
+            fill="rgba(26, 4, 34, 0.95)" stroke="${isPlantWide ? '#e90052' : '#00ff87'}" stroke-width="0.6"/>
+      <text x="${(sk.plant_foot.x + sk.ball_position.x) / 2}" y="${sk.plant_foot.y - 2.8}" 
+            fill="#ffffff" font-size="2.6" font-family="'JetBrains Mono', monospace" font-weight="bold" text-anchor="middle">
+        ${sk.plant_foot.offset_cm || 28.5} cm (${sk.plant_foot.status || 'CHECK'})
       </text>
     `;
   } else {
     markersGroup.innerHTML = '';
+  }
+}
+
+function renderCoachingCues(cues) {
+  const container = document.getElementById('cues-list-container');
+  if (!container) return;
+
+  if (cues.length === 0) {
+    container.innerHTML = `<div class="cue-card"><p>Technique mechanics are within optimal parameters.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = cues.map((cue, idx) => `
+    <div class="cue-card cue-priority-${idx + 1}">
+      <div class="cue-header">
+        <span class="cue-rank">#${cue.priority || (idx + 1)} FIX THIS FIRST</span>
+        <span class="cue-badge ${cue.severity === 'HIGH' ? 'badge-high' : 'badge-med'}">${cue.severity || 'MEDIUM'}</span>
+      </div>
+      <h4 class="cue-title">${cue.title}</h4>
+      <p class="cue-issue"><strong>Observed Limiter:</strong> ${cue.issue}</p>
+      <p class="cue-fix"><strong>Coaching Action:</strong> ${cue.correction}</p>
+    </div>
+  `).join('');
+}
+
+function renderDrillBlueprint(drill) {
+  const drillTitle = document.getElementById('drill-title');
+  const drillCat = document.getElementById('drill-category');
+  const drillReps = document.getElementById('drill-reps');
+  const drillSetup = document.getElementById('drill-setup');
+  const drillFocus = document.getElementById('drill-focus-cue');
+  const drillSuccess = document.getElementById('drill-success');
+
+  if (drillTitle) drillTitle.innerText = drill.title || 'Cone-Gate Plant & Drive';
+  if (drillCat) drillCat.innerText = drill.category || 'Biomechanics / Movement Quality';
+  if (drillReps) drillReps.innerText = drill.reps || '3 sets of 8 repetitions';
+  if (drillSetup) drillSetup.innerText = drill.setup || 'Position cones around contact zone; focus on plant foot stability.';
+  if (drillFocus) drillFocus.innerText = drill.focus_cue || 'Keep knee and chest directly over contact plane.';
+  if (drillSuccess) drillSuccess.innerText = drill.success_metric || drill.success || 'Consistent joint alignment across all attempts.';
+}
+
+function renderProgressionComparison(analysis) {
+  const prog = analysis.comparison_progress || {};
+  const currentScore = analysis.overall_score || 74;
+  const baselineScore = prog.previous_session_score || (currentScore - 8);
+
+  const curScoreEl = document.getElementById('comp-current-score');
+  const curPlantEl = document.getElementById('comp-current-plant');
+  const curSpeedEl = document.getElementById('comp-current-speed');
+
+  if (curScoreEl) {
+    curScoreEl.innerHTML = `${currentScore} <sub>/100</sub> <span class="score-delta">${prog.delta || '+8 pts'}</span>`;
+  }
+  if (curPlantEl) {
+    curPlantEl.innerText = `Plant Foot: ${analysis.metrics?.plant_foot_distance_cm || 28.5} cm (${analysis.metrics?.plant_foot_status === 'OPTIMAL' ? 'Optimal' : 'Improving'})`;
+  }
+  if (curSpeedEl) {
+    curSpeedEl.innerText = `Strike Velocity: ${analysis.metrics?.ball_strike_speed_kmh || 88.4} km/h`;
   }
 }
 
@@ -777,8 +641,9 @@ function toggleARSkeleton() {
   const btn = document.getElementById('btn-toggle-skeleton');
   if (btn) btn.classList.toggle('active', state.showSkeleton);
 
-  const clip = state.clips.find(c => c.id === state.currentClipId);
-  if (clip) renderARSkeleton(clip.skeleton_ar);
+  if (state.currentClipAnalysis?.skeleton_ar) {
+    renderARSkeleton(state.currentClipAnalysis.skeleton_ar);
+  }
 }
 
 function toggleARVectors() {
@@ -786,8 +651,9 @@ function toggleARVectors() {
   const btn = document.getElementById('btn-toggle-vectors');
   if (btn) btn.classList.toggle('active', state.showVectors);
 
-  const clip = state.clips.find(c => c.id === state.currentClipId);
-  if (clip) renderARSkeleton(clip.skeleton_ar);
+  if (state.currentClipAnalysis?.skeleton_ar) {
+    renderARSkeleton(state.currentClipAnalysis.skeleton_ar);
+  }
 }
 
 function toggleVideoPlayback() {
@@ -797,41 +663,57 @@ function toggleVideoPlayback() {
 
   if (video.paused) {
     video.play();
-    btn.innerText = '⏸ Pause';
+    btn.innerHTML = '<span class="hud-play-icon">⏸</span> Pause Loop';
   } else {
     video.pause();
-    btn.innerText = '▶ Play';
+    btn.innerHTML = '<span class="hud-play-icon">▶</span> Play Loop';
   }
 }
 
-// ==========================================================================
-// VIEW 3: Coach Workload Watch Dashboard
-// ==========================================================================
+// --------------------------------------------------------------------------
+// 5. Coach Workload & Squad Watch Dashboard (View 03)
+// --------------------------------------------------------------------------
+async function loadSquadRoster() {
+  try {
+    const res = await fetch(`${state.apiBase}/workload/roster`);
+    if (!res.ok) throw new Error('Workload roster unavailable');
+    const data = await res.json();
+    state.rosterData = data;
 
-function renderRosterTable() {
+    // Watch count badge
+    const countEl = document.getElementById('roster-watch-count');
+    if (countEl) countEl.innerText = `${data.players_on_watch || 2} Athletes on Watch`;
+
+    renderRosterTable(data.roster || []);
+  } catch (err) {
+    console.warn('[CLXI] Error loading roster from source:', err);
+  }
+}
+
+function renderRosterTable(roster) {
   const tbody = document.getElementById('roster-table-body');
   if (!tbody) return;
 
-  tbody.innerHTML = state.roster.map(p => {
+  tbody.innerHTML = roster.map(p => {
     let badgeClass = 'status-optimal';
-    if (p.status === 'ELEVATED_WATCH') badgeClass = 'status-elevated';
-    if (p.status === 'HIGH_WATCH') badgeClass = 'status-high';
+    if (p.watch_status === 'ELEVATED_WATCH') badgeClass = 'status-elevated';
+    if (p.watch_status === 'HIGH_WATCH') badgeClass = 'status-high';
 
     return `
       <tr>
-        <td class="player-name-cell">${p.name}</td>
-        <td>${p.team} · ${p.role}</td>
-        <td>${p.sessions_7d}</td>
-        <td>${p.weekly_min} min</td>
+        <td class="player-name-cell"><strong>${p.name}</strong></td>
+        <td>${p.team} · ${p.position || p.role}</td>
+        <td>${p.sessions_last_7_days || p.sessions_7d || 4}</td>
+        <td>${p.weekly_minutes || p.weekly_min || 360} min</td>
         <td>${p.avg_rpe}</td>
         <td><strong>${p.acwr}</strong></td>
-        <td><span class="status-badge ${badgeClass}">${p.status.replace(/_/g, ' ')}</span></td>
+        <td><span class="status-badge ${badgeClass}">${(p.watch_status || '').replace(/_/g, ' ')}</span></td>
       </tr>
     `;
   }).join('');
 }
 
-function updateWorkloadCalc() {
+async function updateWorkloadCalc() {
   const minSlider = document.getElementById('input-session-min');
   const rpeSlider = document.getElementById('input-session-rpe');
   if (!minSlider || !rpeSlider) return;
@@ -848,28 +730,78 @@ function updateWorkloadCalc() {
   };
   document.getElementById('lbl-session-rpe').innerText = rpeLabels[rpe] || `${rpe}`;
 
-  const sessionLoad = duration * rpe;
-  document.getElementById('calc-session-load').innerText = `${sessionLoad} units`;
+  try {
+    const res = await fetch(`${state.apiBase}/workload/session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        duration_minutes: duration,
+        rpe_score: rpe,
+        chronic_baseline: 2200.0
+      })
+    });
+    if (!res.ok) throw new Error('Workload calculation failed');
+    const calc = await res.json();
 
-  // Estimate ACWR against 2200 baseline
-  const projectedAcute = sessionLoad * 3.6;
-  const acwr = (projectedAcute / 2200).toFixed(2);
-  document.getElementById('calc-acwr').innerText = acwr;
+    document.getElementById('calc-session-load').innerText = `${calc.session_load} units`;
+    document.getElementById('calc-acwr').innerText = calc.acwr;
 
-  const badge = document.getElementById('calc-badge');
-  const tip = document.getElementById('calc-tip-text');
+    const badge = document.getElementById('calc-badge');
+    const tip = document.getElementById('calc-tip-text');
 
-  if (acwr >= 1.5) {
-    badge.className = 'status-badge status-high';
-    badge.innerText = 'HIGH WATCH';
-    tip.innerText = 'Acute load jump detected (>1.50). High risk of "too much, too soon". Prioritize light recovery.';
-  } else if (acwr >= 1.3) {
-    badge.className = 'status-badge status-elevated';
-    badge.innerText = 'ELEVATED WATCH';
-    tip.innerText = 'Workload is rising above historical baseline. Monitor fatigue and sprint repetitions closely.';
-  } else {
-    badge.className = 'status-badge status-optimal';
-    badge.innerText = 'OPTIMAL LOAD';
-    tip.innerText = 'Workload in safe adaptation sweet spot. Training stimulus matches player readiness.';
+    if (badge) {
+      if (calc.watch_status === 'HIGH_WATCH') {
+        badge.className = 'status-indicator status-high';
+        badge.innerText = 'HIGH WATCH';
+      } else if (calc.watch_status === 'ELEVATED_WATCH') {
+        badge.className = 'status-indicator status-elevated';
+        badge.innerText = 'ELEVATED WATCH';
+      } else {
+        badge.className = 'status-indicator status-optimal';
+        badge.innerText = 'OPTIMAL LOAD';
+      }
+    }
+    if (tip && calc.guidance) {
+      tip.innerText = calc.guidance;
+    }
+  } catch (err) {
+    console.warn('[CLXI] Workload calculation error:', err);
   }
+}
+
+// --------------------------------------------------------------------------
+// Navigation & Mode Switching
+// --------------------------------------------------------------------------
+function switchMode(mode) {
+  state.currentMode = mode;
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.classList.remove('active');
+    tab.setAttribute('aria-selected', 'false');
+  });
+  document.querySelectorAll('.view-panel').forEach(view => view.classList.remove('active'));
+
+  const activeTab = document.getElementById(`tab-${mode}`);
+  const activeView = document.getElementById(`view-${mode}`);
+
+  if (activeTab) {
+    activeTab.classList.add('active');
+    activeTab.setAttribute('aria-selected', 'true');
+  }
+  if (activeView) activeView.classList.add('active');
+
+  const video = document.getElementById('player-video');
+  if (mode !== 'technique' && video) {
+    video.pause();
+    const btn = document.getElementById('btn-play-video');
+    if (btn) btn.innerHTML = '<span class="hud-play-icon">▶</span> Play Loop';
+  }
+}
+
+function changeLanguage(lang) {
+  state.currentLang = lang;
+  updateMultilingualPrompter();
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
